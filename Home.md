@@ -25,8 +25,8 @@ Using Expressions
 ------------------
 
 Boolean tests on properties (v0.7.1)
-- `-with name '~foo || ~bar'` == "name contains foo or bar"
-- `-with name '~foo && ~bar'` == "name contains foo and bar"
+- `-with name#lower '~milk || ~cookies'` == images of only milk, only cookies, or both
+- `-with name#lower '~milk && ~cookies'` == images with both milk and cookies
 
 Type conversions for metadata properties to enable correct
 evaluation (v0.7.1)
