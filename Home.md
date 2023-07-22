@@ -2,23 +2,46 @@ Welcome to the cbird wiki! Just random stuff for now
 
 
 
-Using filters
--------------
+# Using filters
+
 
 Filters can be used for a few things, but usually it is
 - limit scope of the search
-- remove or certain results
+- remove or select certain results
 
-## Limiting the scope
+## Limiting The Scope
 
 Say you know that the originals were taken before a certain date, so you only want to find duplicates of these.
 You can use `-with` to select the subset, then search within the subset using "@" to refer to it.
 
 `cbird -select-type i -with exif#Photo.DateTimeOriginal#todate '<2022-01-03' -similar-to @`
 
-You have a project folder that is known to have copies of your assets/originals folder, and you don't want to include it. You can use a regular expression to select the search set, then search within it.
+You have a project folder that is known to have valid copies of your assets/originals folder, and you don't want to include it. You can use a regular expression to select the search set, then search within it.
 
 `cbird -select-all -without relPath ':^projects/.*' -similar-in @`
+
+
+## Removing Unlikely Matches
+
+You have a folder "incoming" with new content, if the file size is larger than the existing content, then you want to examine it since it's more likely to be a dupe you want to keep. *Note: there is no guarantee that this assumption is correct, but it may suit your needs.*
+
+`cbird  -similar-to ./incoming/ -with fileSize '<=%needle' -show`
+
+You can now batch-delete the other ones by inverting the filter:
+
+`cbird  -similar-to ./incoming/ -without fileSize '<=%needle' -first -select-result -nuke`
+
+
+## Batch-Delete Unlikely Results
+
+If we simply invert the filter (`-without`) then we have the ones we don't think are likely to matter. `-first` picks the needle, `-select-result` merges all groups into one list, and `-nuke` prompts to  delete them.
+ 
+`cbird  -similar-to ./incoming/ -without fileSize '<=%needle' -first -select-result -nuke`
+
+
+## Combining Filters
+
+
 
 
 Using Expressions
