@@ -32,20 +32,25 @@ You can now batch-delete the other ones by inverting the filter:
 `cbird  -similar-to ./incoming/ -without fileSize '<=%needle' -first -select-result -nuke`
 
 
-## Batch-Delete Unlikely Results
-
-If we simply invert the filter (`-without`) then we have the ones we don't think are likely to matter. `-first` picks the needle, `-select-result` merges all groups into one list, and `-nuke` prompts to  delete them.
- 
-`cbird  -similar-to ./incoming/ -without fileSize '<=%needle' -first -select-result -nuke`
-
-
 ## Combining Filters
 
+If you want to combine filters there are two boolean options. These are evaluated left-to right. The `-or-*` version (added in v0.7.1) must be preceded by a `-with` filter.
 
+- `-with [this] -with [that]` -- with this AND that
+- `-with [this] -or-with [that]` -- with this OR that
+- `-with [this] -or-with [that] -with [theother]` -- with (this OR that) AND theother
 
+## Using Property Expressions
 
-Using Expressions
-------------------
+A property can be followed by hash (#) and a series of transformations/functions
+
+Lowercasing to Test Strings
+- `-with name#lower '~robert paulson'`
+
+Date/time conversions
+- `-with exif#Photo.DateTimeOriginal#month '<2020-01'`
+
+## Using Filter Expressions
 
 Boolean tests on properties (v0.7.1)
 - `-with name#lower '~milk || ~cookies'` == images of only milk, only cookies, or both
