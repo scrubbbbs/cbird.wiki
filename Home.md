@@ -2,13 +2,14 @@ Welcome to the cbird wiki! Just random stuff for now
 
 # Indexing
 
-cbird indexing is based on a single top-level directory, and stores information using relative paths. The reason is to prevent use-cases that can break the entire index, since it can take quite a while to compute:
+cbird indexing is based on a single top-level directory, and stores information using relative paths. The reason is to prevent use cases that can break the entire index, since it can take quite a while to compute:
 - It is not possible to break the index by renaming/copying/moving the top-level directory
 - The index can be shared on the network without causing any problems
 
 However this design comes with a few issues:
 - Paths containing symlinks cannot always be simplified, as they could point outside of the index. This will result in unwanted duplicates
-- You have to pass `-use` when working in a sub-directory (the default directory is CWD). This is a little bit easier with `-use @` which searches in the parent tree for the first index it finds.
+- `-use` is always needed when working in a sub-directory (the default directory is CWD). This less annoying with `-use @` which searches in the parent tree for the first index it finds.
+- Since windows doesn't have a single-root filesystem it can be a challenge. The `mklink` program can be used to link all content into some top-level directory of your choosing, then you can use `-i.links true`
 
 ## Using symlinks
 
@@ -16,9 +17,26 @@ The directory tree may contain symlinks, and they will be followed when (`-i.lin
 - `-i.dups` ignores duplicate inodes, which are guaranteed to be duplicate files - but this cannot work across filesystems.
 - `-i.resolve` attempts to resolve links before adding files. However this can only work if the link resolution does not point outside of the top-level directory.
 
+## Limiting the scan
 
-# Using filters
+By default, `-update` scans all files and directories from the top-level directory. All supported file types will be considered. This can be limited in several ways:
+- passing a directory after `-update` will only scan in that directory; index options will only apply to this directory and not to the index as a whole. This means features like `-i.dups` will not have a global effect.
+- `-i.algos` chooses which algorithms to compute
+- `-i.types` chooses which file types (image/video) to consider
+- `-i.fsize` sets the minimum file size
+- `-i.dirs` enables recursive scanning of sub-directories
 
+Filters can also be applied on file paths (full relative path from the top-level) using `-i.include` or `-i.exclude`, which can be used multiple times.
+- If both include/exclude are specified, the include is considered first, then the exclude.
+- This will not prevent scanning all files/directories, the filter is applied to file paths only
+
+Examples:
+ - `-i.include "*.jpg"` => only add files with .jpg suffix
+ - `-i.exclude "/some/dir/` => do not add any files with path matching "*/some/dir/*" 
+ - `-i.include ":(jpg|png|gif)$" -exclude "*/originals/*"` => add jpg,png,and gif files, except if they are located in "originals" folder 
+
+
+# Filtering
 
 Filters can be used for a few things, but usually it is
 - limit scope of the search
