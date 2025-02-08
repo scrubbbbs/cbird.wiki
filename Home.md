@@ -35,6 +35,19 @@ Examples:
  - `-i.exclude "/some/dir/` => do not add any files with path matching "*/some/dir/*" 
  - `-i.include ":(jpg|png|gif)$" -exclude "*/originals/*"` => add jpg,png,and gif files, except if they are located in "originals" folder 
 
+# Using selections and results
+
+There are two types of lists in cbird, "selections" and "results". A selection (aka "group" or "MediaGroup") is basically a file list. Technically it is a list of "Media" objects so it doesn't necessarily have to be a file, it could just be raw image data and a description. For example, `-select-grid` can cut up an image into separate items for searching.
+
+A result (aka "MediaGroupList") is a two-dimensional list where each item is a selection, and the first item is (by convention) the needle in the search query. Results usually come from search queries but can also be formed by other commands like `-group-by`.
+
+In cbird, there is always a current selection, by default, it is empty. The selection is built from `-select-` commands (mostly), which can be combined as needed to get the desired set of files.
+- The selection is referred to in commands that take a "selector" with the special symbol "@"
+- Each `-select-` command appends to the current selection
+- `-select-none` clears the current selection
+
+When a command generates a result, consumes or otherwise invalidates the selection in any way (`-nuke`) the current selection is cleared. This prevents ambiguity with commands that can take either a selection or result (`-show`)
+
 
 # Filtering
 
