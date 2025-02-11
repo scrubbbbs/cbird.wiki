@@ -11,6 +11,15 @@ However this design comes with a few issues:
 - `-use` is always needed when working in a sub-directory (the default directory is CWD). This less annoying with `-use @` which searches in the parent tree for the first index it finds.
 - Since windows doesn't have a single-root filesystem it can be a challenge. The `mklink` program can be used to link all content into some top-level directory of your choosing, then you can use `-i.links true`
 
+## Indexing operation
+
+The indexing process consists of a few steps
+- Reading options: `-use, -i.*` etc
+- Verifying: Check state of the database (missing expected files, inconsistent algos, out-of-date items etc)
+- Scanning: Find all candidate files for addition. Apply filters, follow links etc
+- Deleting: Remove files in the database that were missing from the scan
+- Computing: algos compute hashes, features, etc and add them to the index
+
 ## Index options
 
 Options to the indexer are refereed as "index params", which are set with `-i.<name> <value>`. You can get a list of names with `-h` or `-list-index-params` which will also give the current value and a short description.
