@@ -35,6 +35,21 @@ Examples:
  - `-i.exclude "/some/dir/` => do not add any files with path matching "*/some/dir/*" 
  - `-i.include ":(jpg|png|gif)$" -exclude "*/originals/*"` => add jpg,png,and gif files, except if they are located in "originals" folder 
 
+## Space usage
+
+As of v0.8, the space requirement for all cbird algorithms (with cache files) is around 30Kb per image. As such, it will usually be of no concern. However, there are a few options available to manage this.:
+- `-i.algos` sets the algos for indexing. The algos in order of heaviest-to-lightest are `orb,fdct,video,color,dct`. Note the md5 checksums are always enabled.
+- `-i.nfeat` sets the number of transform-invariant features used per image. These are what allow cbird to find images that are cropped or rotated. This only affects `orb` and `fdct` algos. Fewer features will reduce search quality somewhat, but may still be usable.
+- `-vaccuum` can compact the database files if you have made a lot of deletions/removals.
+
+## Removing algos
+
+To remove algos you are no longer using, you can delete the database files directly or use `-select-* -remove` to remove a subset of files. You must then re-index the files (`-update`) to add them back with changed algos. Since the heavier algos dominate indexing time, it might make sense just to delete the affected database files and cache:
+- `_index/cache/` contains files to speed up `-similar`, and can be rebuilt from database files
+- `_index/media0.db` contains file paths, checksums, and dct hash; *normally you don't want to delete this*
+- `_index/media<N>.db` contains data for algo N. (1=fdct,2=orb,3=color,4=video). Deleting these drops that particular algo
+- `_index/video` contains video file indexes. Deleting this effectively drops the video algo
+
 # Using selections and results
 
 There are two types of lists in cbird, "selections" and "results". A selection (aka "group" or "MediaGroup") is basically a file list. Technically it is a list of "Media" objects so it doesn't necessarily have to be a file, it could just be raw image data and a description. For example, `-select-grid` can cut up an image into separate items for searching.
