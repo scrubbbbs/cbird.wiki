@@ -35,18 +35,35 @@ Examples:
  - `-i.exclude "/some/dir/` => do not add any files with path matching "*/some/dir/*" 
  - `-i.include ":(jpg|png|gif)$" -exclude "*/originals/*"` => add jpg,png,and gif files, except if they are located in "originals" folder 
 
+## Choosing search algorithms (algos)
+
+Normally, you don't care as they are all enabled by default (see space usage). If you know that particular algos are not going to be useful, you can speed up the scan and save a little space with `-i.algos`. The `fdct`, `orb`, and `color` algos are much slower to compute and perhaps not useful for very large data sets.
+
+The available algos are:
+- `0` means don't use *any* algos, cbird will only be able to find exact duplicates with `-dups`
+- `dct` finds rescaled and lightly altered images. You should always have this enabled as it is basically free to compute and store
+- `fdct` finds rescaled and cropped images
+- `orb` finds rescaled, cropped, and rotated images
+- `color` finds images with similar color palette; can find mirrored images quickly, useful for sorting/organizing 
+
+Examples:
+- `-i.algos 0` => fastest option, only `-dups` will work
+- `-i.algos dct` => fast indexing but can't find cropped or rotated images
+- `-i.algos dct+fdct` => slow indexing, `fdct` can help find cropped images as well, much faster than `orb`
+- `-i.algos dct+orb` => slow indexing, `orb` can find challenging duplicates like rotations
+
 ## Space usage
 
 As of v0.8, the space requirement for all cbird algorithms (with cache files) is around 30Kb per image. As such, it will usually be of no concern. However, there are a few options available to manage this.:
-- `-i.algos` sets the algos for indexing. The algos in order of heaviest-to-lightest are `orb,fdct,video,color,dct`. Note the md5 checksums are always enabled.
+- `-i.algos` sets the algos for indexing. The algos in order of heaviest-to-lightest are `orb,fdct,video,color,dct`. Note that md5 checksums are always enabled.
 - `-i.nfeat` sets the number of transform-invariant features used per image. These are what allow cbird to find images that are cropped or rotated. This only affects `orb` and `fdct` algos. Fewer features will reduce search quality somewhat, but may still be usable.
 - `-vaccuum` can compact the database files if you have made a lot of deletions/removals.
 
 ## Removing algos
 
-To remove algos you are no longer using, you can delete the database files directly or use `-select-* -remove` to remove a subset of files. You must then re-index the files (`-update`) to add them back with changed algos. Since the heavier algos dominate indexing time, it might make sense just to delete the affected database files and cache:
+To remove algos you are no longer using, you can remove them from the database with `-select-* -remove`, and then re-index them with (`-update` with the changed algos. Since the heavier algos dominate indexing time, it might make sense just to delete the affected database files and cache directly as sqlite can be slow:
 - `_index/cache/` contains files to speed up `-similar`, and can be rebuilt from database files
-- `_index/media0.db` contains file paths, checksums, and dct hash; *normally you don't want to delete this*
+- `_index/media0.db` contains file paths, checksums, and dct hash; *do not delete this directly*
 - `_index/media<N>.db` contains data for algo N. (1=fdct,2=orb,3=color,4=video). Deleting these drops that particular algo
 - `_index/video` contains video file indexes. Deleting this effectively drops the video algo
 
