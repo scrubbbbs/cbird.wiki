@@ -11,6 +11,15 @@ However this design comes with a few issues:
 - `-use` is always needed when working in a sub-directory (the default directory is CWD). This less annoying with `-use @` which searches in the parent tree for the first index it finds.
 - Since windows doesn't have a single-root filesystem it can be a challenge. The `mklink` program can be used to link all content into some top-level directory of your choosing, then you can use `-i.links true`
 
+## Index options
+
+Options to the indexer are refereed as "index params", which are set with `-i.<name> <value>`. You can get a list of names with `-h` or `-list-index-params` which will also give the current value and a short description.
+
+There are a couple of gotchas with index params to be aware of:
+- index params are not saved to disk and must be specified every time you run cbird. The best way to work around this is to make a command alias or script to invoke cbird so this remains a constant
+- index options only apply to the `-update` operation
+- index options apply to the *path scanned for changes* this is either the path given to `-use` or the optional path given to `-update`
+
 ## Using symlinks
 
 The directory tree may contain symlinks, and they will be followed when (`-i.links true`). This potentially causes unwanted duplicates, so we have the following options:
