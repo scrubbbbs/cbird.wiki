@@ -19,8 +19,8 @@ The directory tree may contain symlinks, and they will be followed when (`-i.lin
 
 ## Limiting the scan
 
-By default, `-update` scans all files and directories from the top-level directory. All supported file types will be considered. This can be limited in several ways:
-- passing a directory after `-update` will only scan in that directory; index options will only apply to this directory and not to the index as a whole. This means features like `-i.dups` will not have a global effect.
+By default, `-update` scans all files and directories from the top-level directory (given by `-use`). All supported file types will be considered. This can be limited in several ways:
+- passing a directory after `-update` will only scan in that directory; *index options will only apply to this directory and not to the index as a whole*. Cross-index queries like `-similar` may not work as expected unless the same settings are given.
 - `-i.algos` chooses which algorithms to compute
 - `-i.types` chooses which file types (image/video) to consider
 - `-i.fsize` sets the minimum file size
