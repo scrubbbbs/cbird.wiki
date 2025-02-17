@@ -91,13 +91,13 @@ There are two types of lists in cbird, "selections" and "results". A selection (
 
 A result (aka "MediaGroupList") is a two-dimensional list where each item is a selection, and the first item is (by convention) the needle in the search query. Results usually come from search queries but can also be formed by other commands like `-group-by`.
 
-In cbird, there is always a current selection, by default, it is empty. The selection is built from `-select-` commands (mostly), which can be combined as needed to get the desired set of files.
-- The selection is referred to in commands that take a "selector" with the special symbol "@"
+In cbird, there is always a current selection and result.
+- The selection is built from `-select-` commands (mostly), which can be combined as needed to get the desired set of files.
+- The result comes from consuming a selection, and clears the current selection
 - Each `-select-` command appends to the current selection
 - `-select-none` clears the current selection
-
-When a command generates a result, consumes or otherwise invalidates the selection in any way (`-nuke`) the current selection is cleared. This prevents ambiguity with commands that can take either a selection or result (`-show`)
-
+- The selection is referenced in commands that take a dir/path/glob argument with the "@" sign, For example `-similar-to @, -similar-in @`" for subset queries.
+- The selection is cleared when it is fully consumed (`-similar-to`,`-similar-in`,`-group-by`, or invalidated (`-nuke`,`-remove`), this generally prevents the case where there is both a selection and result at the same time.
 
 # Filtering
 
