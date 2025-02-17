@@ -79,7 +79,7 @@ As of v0.8, the space requirement for all cbird algorithms (with cache files) is
 
 ## Removing algos
 
-To remove algos you are no longer using, you can remove them from the database with `-select-* -remove`, and then re-index them with (`-update` with the changed algos. Since the heavier algos dominate indexing time, it might make sense just to delete the affected database files and cache directly as sqlite can be slow:
+To remove algos you are no longer using, you can remove the files from the database with `-select-* -remove`, and then re-index them with (`-update` with the changed algos. Since the heavier algos dominate indexing time, it might make sense just to delete the affected database files and cache directly as sqlite can be slow:
 - `_index/cache/` contains files to speed up `-similar`, and can be rebuilt from database files
 - `_index/media0.db` contains file paths, checksums, and dct hash; *do not delete this directly*
 - `_index/media<N>.db` contains data for algo N. (1=fdct,2=orb,3=color,4=video). Deleting these drops that particular algo
