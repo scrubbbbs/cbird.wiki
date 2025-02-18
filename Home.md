@@ -85,6 +85,18 @@ To remove algos you are no longer using, you can remove the files from the datab
 - `_index/media<N>.db` contains data for algo N. (1=fdct,2=orb,3=color,4=video). Deleting these drops that particular algo
 - `_index/video` contains video file indexes. Deleting this effectively drops the video algo
 
+## Hardware decoding
+
+Hardware decoding is experimental and requires Nvidia card with driver 570 or higher. When enabled, cbird will attempt to use the GPU if the codec is supported.
+
+These options are needed:
+- `-i.gpu true` -- use the gpu at index 0 for decoding
+- `-i.gputhr <num>` -- assign <num> parallel jobs to the GPU.
+- `-i.decthr <num>` -- set == gputhr to disable CPU video decoding completely.
+
+You can test GPU decoding with the `-test-video-decoder` command:
+- `cbird -i.gpu true -i.decthr 1 -test-video-decoder ~/file.mp4 [-show]`
+
 # Using selections and results
 
 There are two types of lists in cbird, "selections" and "results". A selection (aka "group" or "MediaGroup") is basically a file list. Technically it is a list of "Media" objects so it doesn't necessarily have to be a file, it could just be raw image data and a description. For example, `-select-grid` can cut up an image into separate items for searching.
