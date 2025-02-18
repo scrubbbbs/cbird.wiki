@@ -31,7 +31,7 @@ There are a couple of gotchas with index params to be aware of:
 
 ## Using symlinks
 
-The directory tree may contain symlinks, and they will be followed when (`-i.links true`). This potentially causes unwanted duplicates, so we have the following options:
+The directory tree may contain symlinks, and they can be followed with `-i.links true`. This potentially causes unwanted duplicates, so we have the following options:
 - `-i.dups` ignores duplicate inodes, which are guaranteed to be duplicate files - but this cannot work across filesystems.
 - `-i.resolve` attempts to resolve links before adding files. However this can only work if the link resolution does not point outside of the top-level directory.
 
