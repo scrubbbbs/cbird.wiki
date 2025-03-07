@@ -87,30 +87,31 @@ To remove algos you are no longer using, you can remove the files from the datab
 
 ## Hardware decoding
 
-Hardware video decoding has been improved in v0.8 and supports common devices from AMD, NVidia and Intel. Because FFmpeg does not have a uniform "hwaccel" interface for all platforms, and codecs/drivers can be buggy, there are a lot of options provided to help find something that works. If you want something that "just works" then nvidia seems to be the only choice at the moment.
+Hardware video decoding has been improved in v0.8 and supports common devices from AMD, Nvidia and Intel. Because FFmpeg does not have a uniform "hwaccel" interface for all platforms, and codecs/drivers can be buggy, there are a lot of options provided to help find something that works. If you need something performant that "just works" then Nvidia seems to be the only choice at the moment.
 
 ### Specifying Hardware Decoders
 
 The `-i.hwdec <hwdec>` option adds a hardware decoder to the list of available decoders. The format of `<hwdec>` is `<libav-device>,[cbird-options]`.
 - `<libav-device>` is the same as passed through ffmpeg's `-init_hw_device` option, as documented [here](https://ffmpeg.org/ffmpeg.html).
-- There is one exception, for NVidia, the "cuda" device is not used, instead pass `nvdec:<index>,(...)`.
+- There is one exception, for Nvidia, the "cuda" device is not used, instead pass `nvdec:<index>,(...)`.
 - Multiple decoders are supported, with additional `-i.hwdec`. There is no priority system other than trying to fill all hw decoders before using software decoding, up until `-i.idxthr` is reached.
 
-`[cbird-options]` are key=value pairs as in libav-device. If you want to see what values are available you can pass "help" as a value. The following keys are defined
+`[cbird-options]` are key=value pairs appened to libav-device. If you want to see what values are available you can pass "help" as a value. The following keys are defined
 - `family` sets the device family for format support detection (always required)
-- `vendor` sets the device vendor for format support detection (usually required)
+- `vendor` sets the device vendor for format support detection (required unless it is implied)
 - `jobs` sets number of parallel jobs
-- `enable` sets a list of codecs that are enabled
+- `enable` sets a list of codecs to enable, provided they pass the vendor/family check
 - `disable` sets a list of codecs to disable
 
 Examples
 - `-i.hwdec nvdec,family=help` => get available family values
-- `-i.hwdec nvdec,family=ampere` => use the first/default nvidia gpu, detect format support based on ampere series capabilities.
-- `-i.hwdec nvdec:1,family=ampere,enable=av1 => use the second nvidia gpu, but only for av1 codec
+- `-i.hwdec nvdec,family=ampere` => use the first/default Nvidia GPU, detect format support based on ampere series capabilities.
+- `-i.hwdec nvdec:1,family=ampere,enable=av1 => use the second Nvidia GPU, but only for av1 codec
 - `-i.hwdec qsv,family=tigerlake` => use Intel QuickSync on Windows (maybe Linux if driver is configured correctly)
-- `-i.hwdec vaapi,vendor=intel,family=kabylake` => use intel quicksync on Linux
-- `-i.hwdec vaapi,vendor=amd,family=vcn1` => use amd gpu on Linux (untested)
-- `-i.hwdec d3d11va,vendor=amd,family=uvd6` => use amd gpu on Windows
+- `-i.hwdec vaapi,vendor=intel,family=kabylake` => use Intel QuickSync on Linux
+- `-i.hwdec vaapi,vendor=amd,family=vcn1` => use AMD GPU on Linux (untested)
+- `-i.hwdec d3d11va,vendor=amd,family=uvd6` => use AMD GPU on Windows (untested)
+- `-i.hwdec vulkan,vendor=amd,family=vcn3` => use AMD GPU on Windows (untested)
 
 ### Testing Hardware Decoding
 
@@ -122,7 +123,8 @@ You can also test hardware decoding with cbird's `-test-video-decoder` command. 
 - `cbird -select-files <files and dirs> -with suffix mp4 -i.hwdec nvdec,family=ampere -i.decthr 1 -test-video-decoder -maxframes 5000 -show -loop -no-fallback`
 - `-loop` will try to decode each selected file. Make sure task manager/nvtop is running and look for resource leaks!
 - `-maxframes` limits number of frames decoded to check more files
-- `-no-fallback` prevents using the cpu/software decoder
+- `-no-fallback` prevents using the software decoder
+- `-v` shows verbose output from codec setup
 - see [commands.cpp](https://github.com/scrubbbbs/cbird/blob/2b5da56e9c984af9af4b83ddd576fc76c7cc4fc3/src/commands.cpp#L639) for other options
 
 ### Working around Issues
