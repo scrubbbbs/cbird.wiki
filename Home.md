@@ -96,17 +96,18 @@ The `-i.hwdec <hwdec>` option adds a hardware decoder to the list of available d
 - There is one exception, for Nvidia, the "cuda" device is not used, instead pass `nvdec:<index>,(...)`.
 - Multiple decoders are supported, with additional `-i.hwdec`. There is no priority system other than trying to fill all hw decoders before using software decoding, up until `-i.idxthr` is reached.
 
-`[cbird-options]` are key=value pairs appened to libav-device. If you want to see what values are available you can pass "help" as a value. The following keys are defined
-- `family` sets the device family for format support detection (always required)
-- `vendor` sets the device vendor for format support detection (required unless it is implied)
-- `jobs` sets number of parallel jobs
-- `enable` sets a list of codecs to enable, provided they pass the vendor/family check
-- `disable` sets a list of codecs to disable
+`[cbird-options]` are key=value pairs appened to libav-device. If you want to see what values are available you can pass "help" as a value.
+The following keys are defined
+- `family` device family name for format support detection (always required)
+- `vendor` device vendor name for format support detection (required unless it is implied)
+- `jobs` number of parallel jobs, >1 maybe needed to saturate the hardware, but risks running out of GPU memory.
+- `enable` list of codecs to enable, provided they pass the vendor/family check
+- `disable` list of codecs to disable separated by ";"
 
 Examples
 - `-i.hwdec nvdec,family=help` => get available family values
 - `-i.hwdec nvdec,family=ampere` => use the first/default Nvidia GPU, detect format support based on ampere series capabilities.
-- `-i.hwdec nvdec:1,family=ampere,enable=av1 => use the second Nvidia GPU, but only for av1 codec
+- `-i.hwdec nvdec:1,family=ampere,enable=av1` => use the second Nvidia GPU, but only for av1 codec
 - `-i.hwdec qsv,family=tigerlake` => use Intel QuickSync on Windows (maybe Linux if driver is configured correctly)
 - `-i.hwdec vaapi,vendor=intel,family=kabylake` => use Intel QuickSync on Linux
 - `-i.hwdec vaapi,vendor=amd,family=vcn1` => use AMD GPU on Linux (untested)
