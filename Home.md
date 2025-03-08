@@ -150,7 +150,7 @@ Arguments files are text files with one command argument per line, for example t
 Arguments files may only contain positional arguments; you will get an error for any global arguments such as `-headless` or `-verbose`
 
 The `-args` argument is replaced with saved arguments. It accepts the following parameters
-- `-args global` => loads args from ~/.local/cbird.args.txt
+- `-args global` => loads args from ~/.config/cbird.args.txt
 - `-args local` => loads args from _index/args.txt
 - `-args none` => disables default args processing
 - `-args <file.txt>` => loads args from any text file
