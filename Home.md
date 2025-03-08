@@ -136,20 +136,6 @@ To date, only a few devices are tested so problems are expected. Features have b
 - Disable the problem codecs with the "disable" option, for example to disable vp9 and hevc, use `-i.hwdec (...),disable=vp9;hevc`
 - Use fewer jobs per decoder, too many jobs may exhaust gpu memory
 
-# Using selections and results
-
-There are two types of lists in cbird, "selections" and "results". A selection (aka "group" or "MediaGroup") is basically a file list. Technically it is a list of "Media" objects so it doesn't necessarily have to be a file, it could just be raw image data and a description. For example, `-select-grid` can cut up an image into separate items for searching.
-
-A result (aka "MediaGroupList") is a two-dimensional list where each item is a selection, and the first item is (by convention) the needle in the search query. Results usually come from search queries but can also be formed by other commands like `-group-by`.
-
-In cbird, there is always a current selection and result.
-- The selection is built from `-select-` commands (mostly), which can be combined as needed to get the desired set of files.
-- The result comes from consuming a selection, and clears the current selection
-- Each `-select-` command appends to the current selection
-- `-select-none` clears the current selection
-- The selection is referenced in commands that take a dir/path/glob argument with the "@" sign, For example `-similar-to @, -similar-in @`" for subset queries.
-- The selection is cleared when it is fully consumed (`-similar-to`,`-similar-in`,`-group-by`, or invalidated (`-nuke`,`-remove`), this generally prevents the case where there is both a selection and result at the same time.
-
 # Arguments Files
 
 cbird processes arguments in the order given (positional arguments), except for a few arguments that have global effects (`-v`,`-q`, etc). This can get a bit annoying typing the same things over and over, so you can create lists of arguments and recall them by default or as needed.
@@ -170,6 +156,20 @@ The `-args` argument is replaced with saved arguments. It accepts the following 
 - `-args <file.txt>` => loads args from any text file
 
 By default, `-args global -args local` is always tried, unless the `global`,`local`, or `none` option is supplied. To monitor what args are being loaded pass `-v` to see verbose logging. Note that `-args local` should always follow `-use` since this determines the file location.
+
+# Using selections and results
+
+There are two types of lists in cbird, "selections" and "results". A selection (aka "group" or "MediaGroup") is basically a file list. Technically it is a list of "Media" objects so it doesn't necessarily have to be a file, it could just be raw image data and a description. For example, `-select-grid` can cut up an image into separate items for searching.
+
+A result (aka "MediaGroupList") is a two-dimensional list where each item is a selection, and the first item is (by convention) the needle in the search query. Results usually come from search queries but can also be formed by other commands like `-group-by`.
+
+In cbird, there is always a current selection and result.
+- The selection is built from `-select-` commands (mostly), which can be combined as needed to get the desired set of files.
+- The result comes from consuming a selection, and clears the current selection
+- Each `-select-` command appends to the current selection
+- `-select-none` clears the current selection
+- The selection is referenced in commands that take a dir/path/glob argument with the "@" sign, For example `-similar-to @, -similar-in @`" for subset queries.
+- The selection is cleared when it is fully consumed (`-similar-to`,`-similar-in`,`-group-by`, or invalidated (`-nuke`,`-remove`), this generally prevents the case where there is both a selection and result at the same time.
 
 # Filtering
 
