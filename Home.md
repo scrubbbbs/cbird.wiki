@@ -144,6 +144,7 @@ Arguments files are text files with one command argument per line, for example t
 ```
 -use
 @
+# comment
 -i.decthr
 8
 ```
