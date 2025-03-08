@@ -1,5 +1,26 @@
 Welcome to the cbird wiki! Just random stuff for now
 
+# Arguments Files
+
+cbird processes arguments in the order given, except for a few arguments that have global effects (`-v`,`-q`, etc). This can get a bit annoying typing the same things over and over, so you can create lists of arguments and recall them by default or as needed.
+
+Arguments files are text files with one command argument per line, for example to pass `-use @ -i.decthr 8` the file would contain:
+```
+-use
+@
+-i.decthr
+8
+```
+Arguments files may only contain positional arguments; you will get an error for any global arguments such as `-headless` or `-v`
+
+The `-args` argument is replaced with saved arguments. It accepts the following parameters
+- `-args global` => loads args from ~/.local/cbird.args.txt
+- `-args local` => loads args from _index/args.txt
+- `args none` => disables default args processing
+- `args <file.txt>` => loads args from any text file
+
+By default, `-args global -args local` is always tried, unless the `global`,`local`, or `none` option is supplied. To monitor what args are being loaded pass `-v` to see verbose logging. Note that `-args local` should always follow `-use` since this determines the file location.
+
 # Indexing
 
 cbird indexing is based on a single top-level directory, and stores information using relative paths. The reason is to prevent use cases that can break the entire index, since it can take quite a while to compute:
