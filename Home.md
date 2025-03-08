@@ -92,7 +92,7 @@ Hardware video decoding has been improved in v0.8 and supports common devices fr
 ### Specifying Hardware Decoders
 
 The `-i.hwdec <hwdec>` option adds a hardware decoder to the list of available decoders. The format of `<hwdec>` is `<libav-device>,[cbird-options]`.
-- `<libav-device>` is the same as passed through ffmpeg's `-init_hw_device` option, as documented [here](https://ffmpeg.org/ffmpeg.html).
+- `<libav-device>` is the same as passed through ffmpeg's `-init_hw_device` option, as documented [here](https://ffmpeg.org/ffmpeg.html#Advanced-Video-options).
 - There is one exception, for Nvidia, the "cuda" device is not used, instead pass `nvdec:<index>,(...)`.
 - Multiple decoders are supported, with additional `-i.hwdec`. There is no priority system other than trying to fill all hw decoders before using software decoding, up until `-i.idxthr` is reached.
 
