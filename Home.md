@@ -22,23 +22,25 @@ The indexing process consists of a few steps
 
 ## Index options
 
-Options to the indexer are refereed as "index params", which are set with `-i.<name> <value>`. You can get a list of names with `-h` or `-list-index-params` which will also give the current value and a short description.
+Options to the indexer are referred to as "index params", which are set with `-i.<name> <value>`. You can get a list of names with `-h` or `-list-index-params` which will also give the current value and a short description.
 
 There are a couple of gotchas with index params to be aware of:
-- index params are not saved to disk and must be specified every time you run cbird. The best way to work around this is to make a command alias or script to invoke cbird so this remains a constant
-- index options only apply to the `-update` operation
+- index params are not saved to disk and must be specified every time you run cbird. You can simplify this in a few ways:
+  + make a command alias or script to invoke cbird so this remains a constant
+  + create a global or local "args" file containing defaults (see: Arguments Files)
+- index options apply to the `-update` operation, and so they must appear before that
 - index options apply to the *path scanned for changes* this is either the path given to `-use` or the optional path given to `-update`
 
 ## Using symlinks
 
-The directory tree may contain symlinks, and they can be followed with `-i.links true`. This potentially causes unwanted duplicates, so we have the following options:
+The directory tree may contain links, and symlinks will be followed with `-i.links true`. This potentially causes unwanted duplicates, so we have the following options:
 - `-i.dups` ignores duplicate inodes, which are guaranteed to be duplicate files - but this cannot work across filesystems.
 - `-i.resolve` attempts to resolve links before adding files. However this can only work if the link resolution does not point outside of the top-level directory.
 
 ## Limiting the scan
 
 By default, `-update` scans all files and directories from the top-level directory (given by `-use`). All supported file types will be considered. This can be limited in several ways:
-- passing a directory after `-update` will only scan in that directory; *index options will only apply to this directory and not to the index as a whole*. Cross-index queries like `-similar` may not work as expected unless the same settings are given.
+- passing a directory after `-update` will only scan in that directory; *index options will only apply to this directory and not to the index as a whole*. Global queries like `-similar` may not work as expected unless the same settings are always given.
 - `-i.algos` chooses which algorithms to compute
 - `-i.types` chooses which file types (image/video) to consider
 - `-i.fsize` sets the minimum file size
@@ -56,6 +58,8 @@ Examples:
 ## Choosing search algorithms (algos)
 
 Normally, you don't care as they are all enabled by default (see space usage). If you know that particular algos are not going to be useful, you can speed up the scan and save a little space with `-i.algos`. The `fdct`, `orb`, and `color` algos are much slower to compute and perhaps not useful for very large data sets.
+
+Previously-indexed algos cannot be removed by changing `-i.algos`, rather cbird will ensure previously used algos always remain in effect, this will prevent incomplete search results. See Removing algos if you want to save space or force items to be re-indexed.
 
 The available algos are:
 - `0` means don't use *any* algos, cbird will only be able to find exact duplicates with `-dups`
@@ -94,15 +98,17 @@ Hardware video decoding has been improved in v0.8 and supports common devices fr
 The `-i.hwdec <hwdec>` option adds a hardware decoder to the list of available decoders. The format of `<hwdec>` is `<libav-device>,[cbird-options]`.
 - `<libav-device>` is the same as passed through ffmpeg's `-init_hw_device` option, as documented [here](https://ffmpeg.org/ffmpeg.html#Advanced-Video-options).
 - There is one exception, for Nvidia, the "cuda" device is not used, instead pass `nvdec:<index>,(...)`.
-- Multiple decoders are supported, with additional `-i.hwdec`. There is no priority system other than trying to fill all hw decoders before using software decoding, up until `-i.idxthr` is reached.
+- Hardware decoding jobs consume one CPU thread each `i.idxthr`.
+- Multiple decoders are supported, cbird will occupy hw decoders before using software decoding.
 
 `[cbird-options]` are key=value pairs appened to libav-device. If you want to see what values are available you can pass "help" as a value.
-The following keys are defined
+
+The following keys are defined:
 - `family` device family name for format support detection (always required)
 - `vendor` device vendor name for format support detection (required unless it is implied)
 - `jobs` number of parallel jobs, >1 maybe needed to saturate the hardware, but risks running out of GPU memory.
-- `enable` list of codecs to enable, provided they pass the vendor/family check
-- `disable` list of codecs to disable separated by ";"
+- `enable` ";"-separated list of codecs to enable, provided they pass the vendor/family check
+- `disable` ";"-separated list of codecs to disable, even if they pass the format check
 
 Examples
 - `-i.hwdec nvdec,family=help` => get available family values
@@ -170,7 +176,7 @@ In cbird, there is always a current selection and result.
 - Each `-select-` command appends to the current selection
 - `-select-none` clears the current selection
 - The selection is referenced in commands that take a dir/path/glob argument with the "@" sign, For example `-similar-to @, -similar-in @`" for subset queries.
-- The selection is cleared when it is fully consumed (`-similar-to`,`-similar-in`,`-group-by`, or invalidated (`-nuke`,`-remove`), this generally prevents the case where there is both a selection and result at the same time.
+- The selection is cleared when it is consumed or invalidated (`-similar-to`,`-similar-in`,`-group-by`,`-nuke`,`-remove`), this prevents the case where there is both a selection and result at the same time, which would make some command that work with both ambiguous (`-head`,`-sort`).
 
 # Filtering
 
